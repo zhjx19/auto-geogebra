@@ -62,3 +62,18 @@ python ../tools/ggb_patch.py --ggb demo4-button-secant.ggb \
 ```
 
 每个 `.ggb` 交付前均通过：静态双验证（L1+L2）→ 真机逐条核验（对象/数值/样式）→ 回读结构校验。
+
+### 坏图复现包（6 个「刻意做坏」的样例，v1.10.0）
+
+每个文件都对应一条真实求助 + 一条能抓住它的规则；清单与「用户会怎么说 / 修法」见 `../data/broken-samples.json`，用法见 `../references/qa-diagnosis.md` §9。
+
+| 文件 | 现象 | 谁抓得住 |
+|---|---|---|
+| `broken-degenerate-slider.txt` | 滑块初值 0，线不显示 | L1 `degenerate-hint` |
+| `broken-lowercase-point.txt` | 小写名 + 坐标变向量，连线报错 | L1 `lowercase-point` |
+| `broken-reserved-name.txt` | 与内置函数同名，引用失败 | L1 `reserved-name` |
+| `broken-text-newline.txt` | `Text` 里 `\n` 不换行 | L1 `text-backslash-n` |
+| `broken-button-two-args.txt` | `Button` 二参，点了没反应 | L2 `button-script` |
+| `broken-engine-unsupported.txt` | `Eigenvalues` 在导出引擎不可用 | L1 `engine-unsupported` |
+
+> 回归断言：`smoke_test.py` 要求每个坏样例**必须**被指定规则抓住——抓不到就是验证器漏了。

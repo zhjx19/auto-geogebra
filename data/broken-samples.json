@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-09",
+  "note": "坏图复现包：每个文件都是「刻意做坏」的真实失败形态，用于（1）答疑模式的演练素材——用户描述的现象可以当场复现；（2）回归——每个坏样例必须被指定的规则抓住，抓不到就是验证器漏了。expect 字段与 smoke_test.py 的断言一一对应。",
+  "samples": [
+    {
+      "file": "examples/broken-degenerate-slider.txt",
+      "title": "滑块初值为 0，图形没出现",
+      "userSays": "我拖了滑块，可这条线就是不显示。",
+      "bucket": "图不对",
+      "diagnosisId": "D02",
+      "expect": {"tool": "L1", "rule": "degenerate-hint"},
+      "why": "滑块范围含 0 且初值为 0 → 两点重合，Line 静默不创建（不报错，只是没有对象）",
+      "fix": "构造前先给非零初值：SetValue(h, 0.5)；或把滑块范围改到不含 0"
+    },
+    {
+      "file": "examples/broken-lowercase-point.txt",
+      "title": "小写名 + 坐标变成了向量",
+      "userSays": "我就写了 pt1=(0,0)、pt2=(2,0)，连线却报错。",
+      "bucket": "命令报错",
+      "diagnosisId": "D11",
+      "expect": {"tool": "L1", "rule": "lowercase-point"},
+      "why": "小写名 + 坐标被解析为向量，Line(向量, 向量) 不是合法签名（A1）",
+      "fix": "点用大写名（P1、P2）或显式 Point(...)"
+    },
+    {
+      "file": "examples/broken-reserved-name.txt",
+      "title": "对象名和内置函数撞了",
+      "userSays": "我明明定义了 sec，后面引用它却说找不到。",
+      "bucket": "命令报错",
+      "diagnosisId": "D12",
+      "expect": {"tool": "L1", "rule": "reserved-name"},
+      "why": "sec 是内置函数名，引擎自动改名 sec_1，之后按原名引用失败（A2）",
+      "fix": "改名（secVal / eVal / piVal），并全脚本替换引用"
+    },
+    {
+      "file": "examples/broken-text-newline.txt",
+      "title": "Text 里用 \\n 换行，结果没换行",
+      "userSays": "我想让说明文字分两行，写了 \\n 却没生效。",
+      "bucket": "界面属性",
+      "diagnosisId": "D04",
+      "expect": {"tool": "L1", "rule": "text-backslash-n"},
+      "why": "Text() 不认 \\n，要换行必须用 LaTeX 的 \\\\（A7）",
+      "fix": "用 \\\\ 换行；多行对齐用 \\begin{aligned} … \\end{aligned}"
+    },
+    {
+      "file": "examples/broken-button-two-args.txt",
+      "title": "按钮点了没反应",
+      "userSays": "我写了 Button(\"下一步\", \"n = n + 1\")，点了不动。",
+      "bucket": "脚本交互",
+      "diagnosisId": "D26",
+      "expect": {"tool": "L2", "rule": "button-script"},
+      "why": "二参 Button 经命令注入不受支持，按钮根本不会被创建（A5）",
+      "fix": "Button(\"下一步\") 创建，再用 tools/ggb_patch.py 注入脚本；或检查脚本里有没有推进变量"
+    },
+    {
+      "file": "examples/broken-engine-unsupported.txt",
+      "title": "特征值命令跑不起来",
+      "userSays": "Eigenvalues 在官方软件里能用，到这儿就失败。",
+      "bucket": "命令报错",
+      "diagnosisId": "D14",
+      "expect": {"tool": "L1", "rule": "engine-unsupported"},
+      "why": "Eigenvalues/Eigenvectors 是 CAS 专属，导出引擎（无头 classic app）不支持（A11）",
+      "fix": "2×2 手算：tr、det、λ=(tr±√(tr²−4det))/2；特征向量方向 (a12, λ−a11)"
+    }
+  ]
+}

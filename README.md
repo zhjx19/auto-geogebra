@@ -9,7 +9,7 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-auto--geogebra-blueviolet)](SKILL.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml/badge.svg)](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml)
-[![smoke](https://img.shields.io/badge/smoke-65%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
+[![smoke](https://img.shields.io/badge/smoke-72%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
 [![skills.sh](https://skills.sh/b/zhjx19/auto-geogebra)](https://skills.sh/zhjx19/auto-geogebra)
 
 **把数学教学创意（初中到高校）变成可运行、可编辑、可验证的 GeoGebra 动态演示：需求澄清 → 变量设计 → 指令生成 → 双验证 → 真机导出 .ggb；图已经做坏了，也能定位到"改哪一行"。**
@@ -181,11 +181,12 @@ auto-geogebra/
 │   ├── validate_types.py         # L2 语义验证器
 │   ├── diagnose.py               # 答疑倒排检索器（现象 → 根因 → 修法）
 │   ├── quickstart.py             # 一键自检 / 导出 demo（新手 3 分钟看到结果）
-│   ├── smoke_test.py             # 回归冒烟（65 项，改动验证器后必跑）
+│   ├── smoke_test.py             # 回归冒烟（72 项，改动验证器后必跑）
 │   └── build_index.py            # 指令索引重建工具（维护者）
 ├── data/
 │   ├── commands-index.json       # 500+ 条 GeoGebra 指令索引
 │   ├── diagnosis-index.json      # 38 条「现象 → 根因 → 修法」倒排索引
+│   ├── broken-samples.json       # 坏图复现包清单（6 例：用户原话 / 桶 / 期望规则 / 修法）
 │   └── zh-command-aliases.json   # 中文教学意图 → 英文命令映射
 ├── tools/                       # 真机导出工具（零 npm 依赖）+ 按钮脚本注入器
 │   ├── export_ggb.mjs           # 真机导出主脚本（Node 18+，调用官方引擎）
@@ -194,7 +195,7 @@ auto-geogebra/
 │   ├── verify_ggb.py            # .ggb 回读校验
 │   ├── ggb-export-readme.md     # 真机规则全集
 │   └── example-*.txt / .json    # 导出与注入示例
-├── examples/                     # 31 个真实示例（7 高校 + 24 中学；指令源 + .ggb + 复现说明）
+├── examples/                     # 31 个真实示例（7 高校 + 24 中学）+ 6 个坏图样例（broken-*）
 ├── assets/                       # 演示 GIF / 截图 + 可复现的合成脚本
 ├── .claude-plugin/               # Claude Code 插件市场双通道
 └── .github/workflows/            # CI：冒烟 + 双验证（Windows / Ubuntu 矩阵）
@@ -207,7 +208,7 @@ auto-geogebra/
 ## 验证与测试
 
 ```bash
-python scripts/smoke_test.py     # 期望：65 项全过（含好样例、埋错、编码边界、真机规则与答疑索引回归）
+python scripts/smoke_test.py     # 期望：72 项全过（含好样例、埋错、编码边界、真机规则与答疑索引回归）
 python scripts/quickstart.py     # 一键：对自带示例跑 L1+L2 双验证（加 --export 真机导出 .ggb）
 python scripts/diagnose.py "滑块拖不动"   # 答疑模式：现象 → 候选根因 → 改哪一行（--md 出人读版）
 ```

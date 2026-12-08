@@ -603,6 +603,24 @@ def main():
               bool(rep) and rep.get("ok") is True and not rep.get("errors"),
               json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
 
+        # ---------- 坏图复现包（v1.10.0） ----------
+        with open(os.path.join(ROOT, "data", "broken-samples.json"), "r", encoding="utf-8") as f:
+            broken = json.load(f)
+        samples = broken.get("samples", [])
+        need = ("file", "title", "userSays", "bucket", "diagnosisId", "expect", "why", "fix")
+        check("坏图包 schema：≥5 个样例且字段齐全",
+              len(samples) >= 5 and all(all(s.get(k) for k in need) for s in samples),
+              "count=%d" % len(samples))
+        for s in samples:
+            path = os.path.join(ROOT, s["file"])
+            tool = s["expect"]["tool"]
+            rule = s["expect"]["rule"]
+            rep = run(L1 if tool == "L1" else L2, [path])
+            rules = ([x.get("rule") for x in (rep or {}).get("errors", [])]
+                     + [x.get("rule") for x in (rep or {}).get("warnings", [])])
+            check("坏样例 %s 被 %s 抓到（%s）" % (os.path.basename(path), tool, rule),
+                  rule in rules, "rules=%s" % rules)
+
     print("\n----- 汇总 -----")
     print("共 %d 项检查，失败 %d 项" % (CHECKS, len(FAILURES)))
     if FAILURES:

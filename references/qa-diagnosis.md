@@ -153,7 +153,33 @@ python scripts/diagnose.py --list                  # 38 条全览
 
 ---
 
-## 9. 不做什么
+## 9. 演练素材：坏图复现包
+
+`examples/broken-*.txt` + `data/broken-samples.json`：**刻意做坏**的 6 个文件，每个都对应一个真实求助 + 一条能抓住它的规则。用途有两个：答疑时"当场复现用户的现象"，以及回归时"规则抓不到就是验证器漏了"。
+
+| 文件 | 用户会怎么说 | 桶 / 条目 | 谁抓得住 | 一句修法 |
+|---|---|---|---|---|
+| `broken-degenerate-slider.txt` | "拖了滑块，线就是不显示" | 图不对 / D02 | L1 `degenerate-hint` | 先 `SetValue(h, 0.5)` 给非零初值 |
+| `broken-lowercase-point.txt` | "pt1=(0,0) 连线却报错" | 命令报错 / D11 | L1 `lowercase-point` | 点用大写名或 `Point(...)` |
+| `broken-reserved-name.txt` | "定义了 sec，引用却说找不到" | 命令报错 / D12 | L1 `reserved-name` | 改名 `secVal` 并全替换 |
+| `broken-text-newline.txt` | "写了 `\n` 却没换行" | 界面属性 / D04 | L1 `text-backslash-n` | 用 LaTeX `\\` 换行 |
+| `broken-button-two-args.txt` | "`Button("下一步","n=n+1")` 点了不动" | 脚本交互 / D26 | L2 `button-script` | 单参 Button + `ggb_patch.py` 注入 |
+| `broken-engine-unsupported.txt` | "Eigenvalues 在官方能用，这儿失败" | 命令报错 / D14 | L1 `engine-unsupported` | 2×2 手算 tr/det/λ |
+
+**用法（三段式，别一上来给答案）**：
+
+```
+用户：我拖了滑块，线就是不显示。
+你：① 先复现——`python scripts/diagnose.py "拖了滑块线不显示"` → 命中 D02；
+    ② 给依据——"这个形态我这边能复现：滑块初值为 0 时两点重合，Line 会静默不创建（不报错，只是没对象）"；
+    ③ 给修法——"构造前加一行 `SetValue(h, 0.5)`；或把范围改成不含 0"。
+```
+
+> 复现时用 `examples/broken-*.txt` 里的对应文件跑一遍 L1/L2，把规则名一起给用户（`degenerate-hint`），他下次自己就能查。
+
+---
+
+## 10. 不做什么
 
 - 不猜用户没说的环境（版本、系统、是图片还是 ggb）——先问。
 - 不在没定位的情况下重做整图。

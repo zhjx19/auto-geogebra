@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 回归冒烟（22 项）
+      - name: 回归冒烟（72 项）
         run: python scripts/smoke_test.py
 
       - name: L1 语法验证（示例抽样）
@@ -29,3 +29,53 @@ jobs:
 
       - name: L2 语义验证（示例抽样）
         run: python scripts/validate_types.py examples/demo4-button-secant.txt
+
+  real-export:
+    # 真机层：在真实 Chrome 里跑官方 GeoGebra 引擎，逐条执行并回读。
+    # 与静态冒烟分开成独立 job —— 它依赖网络（首次加载引擎）与浏览器，偶发失败不该拖垮静态门。
+    name: real-engine export (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: smoke
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 确认 Chrome
+        run: |
+          which google-chrome || which chromium || which chromium-browser
+          google-chrome --version || true
+
+      - name: 真机导出（3 个代表样例：高校 / 中学函数 / 中学几何）
+        run: |
+          # 容器/root 环境下 Chrome 需要 --no-sandbox：包一层脚本，不改导出器本身
+          cat > /tmp/chrome-ci <<'EOF'
+          #!/bin/sh
+          exec "$(command -v google-chrome || command -v chromium || command -v chromium-browser)" --no-sandbox "$@"
+          EOF
+          chmod +x /tmp/chrome-ci
+
+          set -e
+          for f in demo1-derivative-definition k12-quadratic-abc k12-circle-tangent; do
+            echo "=== $f"
+            ok=0
+            for attempt in 1 2 3; do
+              if node tools/export_ggb.mjs --page tools/page.html \
+                   --cmds "examples/$f.txt" --out "/tmp/$f.ggb" \
+                   --browser /tmp/chrome-ci --timeout 180000; then ok=1; break; fi
+              echo "attempt $attempt failed, retrying..."
+              sleep 5
+            done
+            if [ "$ok" != "1" ]; then echo "REAL EXPORT FAILED: $f"; exit 1; fi
+          done
+
+      - name: 上传 .ggb 产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-export-ggb
+          path: /tmp/*.ggb
+          if-no-files-found: warn

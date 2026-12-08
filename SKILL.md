@@ -1,6 +1,6 @@
 ﻿---
 name: auto-geogebra
-version: "1.9.0"
+version: "1.10.0"
 display_name: GeoGebra 动态演示创作助手
 display_name_en: GeoGebra Dynamic Demo Creator
 author: 张敬信 (zhjx19)
@@ -9,7 +9,7 @@ description_zh: 面向中学与高校数学教师，把教学创意转化为可�
 description_en: For middle-school, high-school and university math teachers, turn a teaching idea into a runnable, editable and verifiable GeoGebra demo, courseware or animation — clarify requirements, design sliders and variables, generate commands, run dual validation (L1 syntax plus L2 semantics), then export .ggb on the real engine. Covers K12 topics (quadratic functions, inverse proportion, Pythagoras, circle tangents, similarity, shortest-path loci) as well as Calculus, Linear Algebra, Probability and Statistics and math-major courses. Ships a 500+ command index, 166 authoring patterns, five real-engine K12 samples, a zero-dependency real-engine exporter and a button-script injector. Also ships a troubleshooting mode: seven-bucket triage, a six-step answering protocol and a 38-entry symptom-to-cause index (`scripts/diagnose.py`) for "why does my figure not move / not open" questions. Not for non-math use and never a substitute for the teacher's own instructional design.
 metadata:
   author: 张敬信 (zhjx19)
-  version: "1.9.0"
+  version: "1.10.0"
   source: autos.skills.geogebra v0.3.1 (aardio Autos skill)
 license: Apache-2.0
 ---
@@ -289,7 +289,7 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 - `scripts/validate_commands.py` — **L1 语法验证器**：括号配对、SetColor 0-1 范围、Text 的 `\n`、Slider 参数、命令拼写、未定义变量，输出 JSON 报告。
 - `scripts/validate_types.py` — **L2 语义（类型）验证器**：用 `data/commands-index.json` 的类型签名检查参数类型、矩阵维度、数值列表；与 L1 组成「双验证」。
 - `scripts/diagnose.py` — **答疑倒排检索器**：把用户的一句话现象（"滑块拖不动"）映射到 `data/diagnosis-index.json` 的候选根因、该问的三句话、该查的地方与可替换片段；`--md` 出人读版，`--list` 看全部条目（答疑/救火模式用）。
-- `scripts/smoke_test.py` — **回归冒烟测试**：好样例 ×3、埋错样例（9 类）、stdin/BOM/GBK 编码边界、命名规则、使用顺序、Zip 循环变量、反三角别名、引擎不支持命令、大写用户函数、点内积、样式命令、函数形参、Surface 参数、答疑索引 schema 与 diagnose 命中、24 个中学样例的双验证与路由引用完整性、变换类返回值/嵌套括号坐标/字符串内括号三处推断缺口，共 **65 项**检查一键复跑；改动验证器后必须全绿（维护者用）。
+- `scripts/smoke_test.py` — **回归冒烟测试**：好样例 ×3、埋错样例（9 类）、stdin/BOM/GBK 编码边界、命名规则、使用顺序、Zip 循环变量、反三角别名、引擎不支持命令、大写用户函数、点内积、样式命令、函数形参、Surface 参数、答疑索引 schema 与 diagnose 命中、24 个中学样例的双验证与路由引用完整性、变换类返回值/嵌套括号坐标/字符串内括号三处推断缺口、坏图复现包 6 例的规则命中，共 **72 项**检查一键复跑；改动验证器后必须全绿（维护者用）。
 - `scripts/quickstart.py` — **一键自检 / 导出 demo**：`python scripts/quickstart.py`（对自带示例跑 L1+L2，离线）、`--list` 列示例、加 `--export [--png]` 再真机导出 .ggb（可选，需 Node+Chrome+联网）。仅标准库、跨平台、无破坏性操作（新手用）。
 - `scripts/build_index.py` — **指令索引重建工具**：从本机 GeoGebra manual（asciidoc）重建 `data/commands-index.json`，支持 `--compare` 与现有索引做字段级对照（维护者用）。
 - `tools/` — **真机导出工具**：零依赖 Node 脚本，调用官方引擎把指令导出为 .ggb 并逐条核验（用法见其 README）。
@@ -303,6 +303,7 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 - `references/qa-diagnosis.md` — **答疑/排障协议**：7 桶分流 + 六步答法 + 五条铁律 + 验证状态制度 + 高频现象速查 + 三种回答模板（答疑与救火模式的主入口）。
 - `references/k12-routing.md` — **中学（K12）创作路由**：初中 12 + 高中 12 条必做动态（变化 / 变量 / 指令 / 状态），其中 5 条为真机验证样板（二次函数三参数、圆与切线、位似相似、勾股拼图、将军饮马）+ 中学专属四条分水岭 + 中学坑（`Polygon` 自动边标签、`Angle` 有向角 270°、`Text` 位置、退化兜底）。
 - `data/diagnosis-index.json` — **38 条「现象 → 根因 → 修法」倒排索引**（供 `scripts/diagnose.py` 读取；`status` 区分真机实测与群聊经验）。
+- `data/broken-samples.json` + `examples/broken-*.txt` — **坏图复现包（6 例）**：每个都是刻意做坏的真实失败形态，配「用户会怎么说 / 哪个桶 / 谁抓得住 / 一句修法」，用于答疑演练与回归（smoke 断言每个坏样例必须被指定规则抓住）。
 - `references/patterns.md` — **教学创作模式库（v1.6 整合版）**：166 条实跑模式按 **13 个主题族 + 1 张通用绘图技法表**组织（每族：共用套路 + 成员表）。
 - `CHANGELOG.md` — **完整版本沿革**（v1.0 → 至今）；SKILL.md 的「更新记录」只留近期要点。
 - `references/workflow.md` — 教师创作工作流速查。
@@ -323,6 +324,13 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 ## 更新记录
 
 > 完整版本历史（v1.0 → 至今）见 [CHANGELOG.md](CHANGELOG.md)。以下仅列**近期要点**。
+
+### v1.10.0（2026-12-09 · 坏图复现包 + 真机层进 CI）
+- **动机**：答疑模式此前只有"方法论"，缺**可复现的坏图**——用户说"我的线不显示"，我们无法当场演示同一现象；同时回归只能验证"好样例不被误报"，验不了"坏样例一定被抓"。
+- **新增坏图复现包**：`examples/broken-*.txt` 6 例（滑块退化、小写名变向量、内置名冲突、`Text` 用 `\n`、Button 二参、CAS 专属命令）+ `data/broken-samples.json`（用户原话 / 桶 / D-id / 期望规则 / 根因 / 修法）。
+- **回归升级**：smoke **65 → 72 项**，新增「坏图包 schema」+ 6 条「坏样例必须被指定规则抓住」（抓不到 = 验证器漏了，直接红）。
+- **CI 加真机层**：`.github/workflows/smoke.yml` 新增 `real-export` job（ubuntu + Node 20 + 真实 Chrome，包一层 `--no-sandbox` 脚本），对 3 个代表样例（高校 / 中学函数 / 中学几何）逐条真机导出并上传 `.ggb` 产物；3 次重试，与静态冒烟分开成独立 job，偶发网络失败不拖垮静态门。
+- **答疑文档**：`qa-diagnosis.md` 新增 §9「演练素材」——6 例速查表 + 三段式用法（先复现 → 给依据 → 给修法）。
 
 ### v1.9.0（2026-12-09 · 中学 24 条全部真机验证 + 三处验证器推断缺口修复）
 - **动机**：v1.8.0 只验了 5 条中学样板，其余 19 条标着 `待真机`——而"未验证的样板"等于隐患。本轮把 24 条全部真机跑通（`export_ggb.mjs` 逐条导出、回读、逐张核对预览）。

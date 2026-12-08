@@ -9,7 +9,7 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-auto--geogebra-blueviolet)](SKILL.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml/badge.svg)](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml)
-[![smoke](https://img.shields.io/badge/smoke-65%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
+[![smoke](https://img.shields.io/badge/smoke-72%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
 [![skills.sh](https://skills.sh/b/zhjx19/auto-geogebra)](https://skills.sh/zhjx19/auto-geogebra)
 
 **Turn a university-math teaching idea into a runnable, editable, verifiable GeoGebra demo: clarify → design variables → generate commands → dual validation → real-engine export to .ggb.**
@@ -124,7 +124,7 @@ auto-geogebra/
 │   ├── interaction-patterns.md   # Buttons / animation / reset patterns
 │   └── workflow.md               # Teacher workflow quick reference
 ├── scripts/                      # L1/L2 validators, smoke test, diagnose, index builder
-├── data/                         # 500+ command index; 38-entry symptom→cause index; zh→en aliases
+├── data/                         # 500+ command index; 38-entry symptom→cause index; 6 broken samples; zh→en aliases
 ├── tools/                       # Real-engine exporter (zero npm deps) + button script injector
 │   ├── export_ggb.mjs           # Main exporter (Node 18+, drives the official engine)
 │   ├── page.html                # Engine host page
@@ -132,7 +132,7 @@ auto-geogebra/
 │   ├── verify_ggb.py            # .ggb read-back verifier
 │   ├── ggb-export-readme.md     # Full real-engine rule set
 │   └── example-*.txt / .json    # Export & injection samples
-├── examples/                     # 31 real examples (7 university + 24 K12)
+├── examples/                     # 31 real examples (7 university + 24 K12) + 6 deliberately broken samples
 ├── assets/                       # Demo GIF / screenshots + reproducible compose script
 ├── .claude-plugin/               # Claude Code plugin marketplace
 └── .github/workflows/            # CI: smoke + validators (Windows / Ubuntu matrix)
@@ -143,7 +143,7 @@ auto-geogebra/
 ## Verify & test
 
 ```bash
-python scripts/smoke_test.py     # expect: 65 checks, 0 failures
+python scripts/smoke_test.py     # expect: 72 checks, 0 failures
 python scripts/diagnose.py "slider won't drag"   # troubleshooting mode: symptom → likely cause → which line to change
 ```
 
