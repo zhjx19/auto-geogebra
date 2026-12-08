@@ -1,12 +1,12 @@
 # assets —— README 演示素材（可复现）
 
-- `demo1…demo7-*.png`：七个示例的引擎预览图（由 `tools/ggb-export` 真机导出时以 `--png` 生成）；
+- `demo1…demo7-*.png`：七个示例的引擎预览图（由 `tools/export_ggb.mjs` 真机导出时以 `--png` 生成）；
 - `demo.gif`：README 顶部轮播（由 `make-demo-gif.py` 合成，含自动裁白边与统一画布）；
 - `make-demo-gif.py`：复现脚本 —— `python make-demo-gif.py`（依赖 Pillow）。
 
 ## 复现路径
 
-1. 用 `tools/ggb-export/export_ggb.mjs` 重新导出各示例（加 `--png` 得到预览图，文件名对齐 `demoN-*.png`）；
+1. 用 `tools/export_ggb.mjs` 重新导出各示例（加 `--png` 得到预览图，文件名对齐 `demoN-*.png`）；
 2. 运行 `python make-demo-gif.py` 重新合成 GIF。
 
 ## 关于录制脚本（*.tape 说明）

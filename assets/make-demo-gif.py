@@ -3,7 +3,7 @@
 """把示例预览图合成为 README 顶部演示 GIF（可复现：python make-demo-gif.py）。
 
 依赖：Pillow（pip install pillow）。
-预览图由 tools/ggb-export 真机导出时生成（--png 参数），本脚本负责裁白边 + 统一画布 + 合成。
+预览图由 tools/export_ggb.mjs 真机导出时生成（--png 参数），本脚本负责裁白边 + 统一画布 + 合成。
 """
 import os
 

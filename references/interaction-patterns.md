@@ -60,7 +60,7 @@
 3. `python ggb_patch.py --ggb base.ggb --spec scripts.json --out final.ggb` 注入脚本；
 4. 回读验证：脚本数量（geogebra.xml 中 ggbscript）、对象清单、脚本语句可执行性。
 
-> 完整样例：`tools/ggb-export/example-buttons.txt` ＋ `example-buttons.scripts.json`（割线演示 + 重置/换点按钮）。
+> 完整样例：`tools/example-buttons.txt` ＋ `example-buttons.scripts.json`（割线演示 + 重置/换点按钮）。
 
 ## 7. 按钮定位
 

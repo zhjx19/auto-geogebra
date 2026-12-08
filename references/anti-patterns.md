@@ -1,7 +1,7 @@
 # 常见失败与反例（Anti-Patterns）
 
 > 来源：GeoGebra 引擎真机实测 + 验证器回归用例。生成或调试中遇到报错、图形没出来、按钮没反应时，先查这份清单。
-> 配套：`scripts/validate_commands.py`（L1）/ `scripts/validate_types.py`（L2）会静态拦截其中一部分；带 ⚙️ 的条目只有**真机执行**（`tools/ggb-export` 或导入 GeoGebra）才能暴露。
+> 配套：`scripts/validate_commands.py`（L1）/ `scripts/validate_types.py`（L2）会静态拦截其中一部分；带 ⚙️ 的条目只有**真机执行**（`tools/export_ggb.mjs` 或导入 GeoGebra）才能暴露。
 
 ## A. 引擎 / 语法坑（真机实测）
 
@@ -47,7 +47,7 @@
 | # | 症状 | 根因 | 处置 |
 |---|---|---|---|
 | B1 | L1 对 `Polygon(Sequence(…, k, …))` 报「单字母变量未定义」 | 嵌套迭代变量的历史误报 | v1.4.1 已修复（迭代命令内豁免）；若仍出现，按 `command-validation.md` 人工复核 |
-| B2 | 静态验证全绿，导入引擎仍失败 | 静态验证**覆盖不到**：GGBScript 脚本、自定义工具、复杂 `Locus`、3D 交线、`Zip` 嵌套等 | 静态只是下限；交付前用 `tools/ggb-export` 实跑（或 ggbgen / 本地导入确认） |
+| B2 | 静态验证全绿，导入引擎仍失败 | 静态验证**覆盖不到**：GGBScript 脚本、自定义工具、复杂 `Locus`、3D 交线、`Zip` 嵌套等 | 静态只是下限；交付前用 `tools/export_ggb.mjs` 实跑（或 ggbgen / 本地导入确认） |
 | B3 | 换机器后验证器报找不到索引 | 索引按脚本位置自动定位（相对结构） | 保持技能目录结构完整；或参考脚本内候选路径改用环境变量/传参 |
 | B4 | L1 报 `Zip(... mm ...)` 变量「使用前未定义」、L2 报 `Zip 参数类型不匹配`（(Line, Unknown, List, …)） | 迭代命令**绑定的循环变量**被误当未定义变量；Zip「变量位/列表位交替」的签名不适用通用类型匹配 | **v1.5.0 已修复**：L1 提取 Zip/Sequence/… 的绑定变量并豁免（含多字符名，如 `mm`）；L2 对 Zip 只做结构检查（参数个数为奇数） |
 | B5 | L1 报 `arctan` / `arcsin` / `arccos` … 「使用前未定义」 | 反三角**长拼写别名**不在内置函数表 | **v1.5.0 已修复**（补入 `arcsin/arccos/arctan/arccot/arcsec/arccsc`） |
@@ -76,4 +76,4 @@
 
 - `command-validation.md` —— L1 人工检查清单
 - `interaction-patterns.md` —— 按钮 / 动画 / 重置模式与实测事实
-- `tools/ggb-export/readme.md` —— 真机规则全集（v1.3+ 沉淀）
+- `tools/ggb-export-readme.md` —— 真机规则全集（v1.3+ 沉淀）
