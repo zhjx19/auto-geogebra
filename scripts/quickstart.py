@@ -10,7 +10,7 @@
 
 设计：
     - 默认只做**静态双验证**——离线、只用 Python 标准库、不改动任何文件；
-    - `--export` 才调用 `node tools/ggb-export` 真机导出（需 Node 18+ 与本机 Chrome/Edge，首次联网）；
+    - `--export` 才调用 `node tools/export_ggb.mjs` 真机导出（需 Node 18+ 与本机 Chrome/Edge，首次联网）；
     - 全程只读取指令文件、把 .ggb/.png 写到与指令文件同名的位置，不做删除等破坏性操作。
 跨平台：Windows / macOS / Linux 均可；Python 3.8+。
 """
@@ -25,7 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 EXAMPLES = os.path.join(ROOT, "examples")
-EXPORT_DIR = os.path.join(ROOT, "tools", "ggb-export")
+EXPORT_DIR = os.path.join(ROOT, "tools")
 
 
 def run_json(script_name, target):
@@ -45,6 +45,11 @@ def list_examples():
 
 
 def main():
+    # Windows 下确保 stdout 使用 UTF-8，避免 GBK 编码错误（与 validate_*.py / smoke_test.py 一致）
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     ap = argparse.ArgumentParser(description="auto-geogebra 一键自检 / 导出 demo")
     ap.add_argument("cmds", nargs="?", default=os.path.join(EXAMPLES, "demo1-derivative-definition.txt"),
                     help="指令文件（默认：自带示例 demo1）")

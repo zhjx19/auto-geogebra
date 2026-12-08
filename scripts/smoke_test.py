@@ -22,16 +22,21 @@
 
 退出码：0 = 全部通过；1 = 存在失败。改动验证器后必须全绿，否则回刀。
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 PY = sys.executable
 L1 = os.path.join(HERE, "validate_commands.py")
 L2 = os.path.join(HERE, "validate_types.py")
+DIAG = os.path.join(HERE, "diagnose.py")
+DIAG_INDEX = os.path.join(ROOT, "data", "diagnosis-index.json")
 VERBOSE = "-v" in sys.argv or "--verbose" in sys.argv
 
 GOOD_CALC = r"""# 定积分矩形逼近演示——冒烟样例
@@ -499,6 +504,103 @@ def main():
               bool(rep) and rep.get("ok") is True
               and len(rep.get("warnings", [])) == 2
               and rules_of(rep.get("warnings", [])) == ["lowercase-command"],
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        # ---------- 答疑倒排索引（v1.7.0） ----------
+        with open(DIAG_INDEX, "r", encoding="utf-8") as f:
+            idx = json.load(f)
+        entries = idx.get("entries", [])
+        ids = [e.get("id") for e in entries]
+        required = ("id", "bucket", "symptom", "cause", "ask", "check", "fix", "verify", "ref", "status")
+        schema_ok = (len(entries) >= 30
+                     and len(set(ids)) == len(ids)
+                     and all(all(e.get(k) for k in required) for e in entries)
+                     and all(e.get("status") in ("verified", "经验") for e in entries))
+        check("诊断索引 schema：≥30 条 / id 唯一 / 必填字段齐 / status 合法",
+              schema_ok, "entries=%d unique=%d" % (len(entries), len(set(ids))))
+
+        rep = run(DIAG, ["滑块拖不动"])
+        check("diagnose.py 命中：'滑块拖不动' → D01",
+              bool(rep) and rep.get("matches") and rep["matches"][0]["id"] == "D01",
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        rep = run(DIAG, ["按钮点了没反应"])
+        check("diagnose.py 口语填充：'按钮点了没反应' 命中 D26",
+              bool(rep) and any(m["id"] == "D26" for m in rep.get("matches", [])),
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        rep = run(DIAG, ["随便说点什么"])
+        check("diagnose.py 无命中兜底：matches 为空且给引导",
+              bool(rep) and rep.get("matches") == [] and bool(rep.get("hint")),
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        rep = run(DIAG, ["--list"])
+        check("diagnose.py --list 条数与索引一致",
+              bool(rep) and rep.get("count") == len(entries),
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        # ---------- 中学（K12）真机样例（v1.8.0） ----------
+        k12_files = sorted(glob.glob(os.path.join(ROOT, "examples", "k12-*.txt")))
+        check("K12 样例存在（≥5 个）", len(k12_files) >= 5, "found=%d" % len(k12_files))
+        for f in k12_files:
+            r1 = run(L1, [f])
+            r2 = run(L2, [f])
+            check("K12 样例 %s：L1 ok 且 L2 0 语义错" % os.path.basename(f),
+                  bool(r1) and r1.get("ok") is True
+                  and bool(r2) and r2.get("semanticErrors") == 0,
+                  json.dumps(r1, ensure_ascii=False)[:200] if r1 else "no JSON")
+
+        route = os.path.join(ROOT, "references", "k12-routing.md")
+        with open(route, "r", encoding="utf-8") as fh:
+            body = fh.read()
+        refs = sorted(set(re.findall(r"examples/(k12-[a-z0-9\-]+\.txt)", body)))
+        missing = [r for r in refs if not os.path.exists(os.path.join(ROOT, "examples", r))]
+        check("k12-routing.md 点名的样例文件全部存在",
+              len(refs) >= 5 and not missing,
+              "refs=%d missing=%s" % (len(refs), missing))
+
+        # ---------- 验证器回归：中学实跑暴露的类型/括号推断缺口（v1.9.0） ----------
+        tv = os.path.join(tmp, "type_infer.txt")
+        with open(tv, "w", encoding="utf-8") as f:
+            f.write('A = (-3, 0)\n'
+                    'B = (-1, 0)\n'
+                    'v = Slider(0, 6, 0.1)\n'
+                    'ang = Slider(0, 6.28, 0.1)\n'
+                    'A1 = Translate(A, (v, 0))\n'
+                    'B1 = Translate(B, (v, 0))\n'
+                    'sT = Segment(A1, B1)\n'
+                    'A2 = Rotate(A, ang, (0, 0))\n'
+                    'sR = Segment(A2, B1)\n'
+                    'lineRef = Line((0, -5), (0, 5))\n'
+                    'A3 = Reflect(A, lineRef)\n'
+                    'sF = Segment(A3, A)\n')
+        rep = run(L2, [tv])
+        check("L2 变换类返回值推断：Translate/Rotate/Reflect(点) → Point，不误报 Segment",
+              bool(rep) and rep.get("semanticErrors") == 0,
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        tc = os.path.join(tmp, "circle_arc.txt")
+        with open(tc, "w", encoding="utf-8") as f:
+            f.write('O = (0, 0)\n'
+                    'r = 3\n'
+                    'c = Circle(O, r)\n'
+                    'A = (r cos(3.49), r sin(3.49))\n'
+                    'B = (r cos(5.93), r sin(5.93))\n'
+                    'arcAB = Arc(c, A, B)\n'
+                    'P = (r cos(2.0), r sin(2.0))\n'
+                    'sPA = Segment(P, A)\n')
+        rep = run(L2, [tc])
+        check("L2 Circle 返回 Circle + 嵌套括号坐标识别为 Point（Arc/Segment 不误报）",
+              bool(rep) and rep.get("semanticErrors") == 0,
+              json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
+
+        ts = os.path.join(tmp, "string_brackets.txt")
+        with open(ts, "w", encoding="utf-8") as f:
+            f.write('f(x) = x^2\n'
+                    't1 = Text("分组：[145,155) [155,165) 与 (x, y)", (1, 1), true, true)\n')
+        rep = run(L1, [ts])
+        check("L1 字符串字面量内的括号不计入配对（Text 写区间不再误报）",
+              bool(rep) and rep.get("ok") is True and not rep.get("errors"),
               json.dumps(rep, ensure_ascii=False)[:300] if rep else "no JSON")
 
     print("\n----- 汇总 -----")

@@ -1,0 +1,14 @@
+# 高中·指数函数与对数函数互为反函数：两图象关于 y = x 对称
+a = Slider(1.2, 3, 0.1)
+SetValue(a, 2)
+f(x) = a^x
+g(x) = ln(x) / ln(a)
+sym = Line((-1, -1), (5, 5))
+txtE = Text("y = " + a + "^x 与 y = log_" + a + " x  \\  关于 y = x 对称", (-6.2, -5.4), true, true)
+SetColor(f, 0, 0.4, 0.9)
+SetColor(g, 0.9, 0.4, 0.2)
+SetColor(sym, 0.6, 0.6, 0.6)
+SetLineStyle(sym, 1)
+ShowLabel(f, false)
+ShowLabel(g, false)
+ShowLabel(sym, false)

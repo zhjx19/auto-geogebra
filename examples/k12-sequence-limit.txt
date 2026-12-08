@@ -1,0 +1,12 @@
+# 高中·数列极限：a_n = 1 + 1/n，n 增大时点列逼近 1
+n = Slider(1, 50, 1)
+SetValue(n, 10)
+pts = Sequence((k, 1 + 1 / k), k, 1, n)
+limLn = Line((-1, 1), (51, 1))
+txtN = Text("a_n = 1 + 1/n，共 " + n + " 项  \\  n 越大，a_n 越靠近 1（红线）", (-6.2, -5.4), true, true)
+SetVisibleInView(pts, 1, true)
+SetColor(pts, 0.1, 0.4, 0.9)
+SetColor(limLn, 0.9, 0.3, 0.2)
+SetLineStyle(limLn, 1)
+ShowLabel(pts, false)
+ShowLabel(limLn, false)

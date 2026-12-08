@@ -66,7 +66,7 @@ RET = {
     'Line': 'Line', 'Segment': 'Line', 'Ray': 'Line', 'Vector': 'Vector',
     'Tangent': 'Line', 'PerpendicularLine': 'Line', 'PerpendicularBisector': 'Line',
     'AngleBisector': 'Line', 'PolyLine': 'Line', 'FitLine': 'Line',
-    'Polygon': 'Polygon', 'Circle': 'Conic', 'Ellipse': 'Conic', 'Conic': 'Conic',
+    'Polygon': 'Polygon', 'Circle': 'Circle', 'Ellipse': 'Conic', 'Conic': 'Conic',
     'Hyperbola': 'Conic', 'Parabola': 'Conic', 'CircularArc': 'Conic',
     'CircularSector': 'Conic', 'ImplicitCurve': 'Conic', 'Semicircle': 'Conic',
     'Determinant': 'Number', 'Slope': 'Number', 'Area': 'Number', 'Length': 'Number',
@@ -80,8 +80,9 @@ RET = {
 }
 
 # 返回「与第 N 个参数同类型」/「List<第 N 个参数的元素类型>」
-SAME_AS_ARG = {'ApplyMatrix': 2, 'Reflect': 2, 'Rotate': 2, 'Translate': 2,
-               'Dilate': 2, 'Stretch': 2, 'Shear': 2}
+# 注意：变换类命令的第一参才是被变换的对象（ApplyMatrix 例外，对象在第 2 位）。
+SAME_AS_ARG = {'ApplyMatrix': 2, 'Reflect': 1, 'Rotate': 1, 'Translate': 1,
+               'Dilate': 1, 'Stretch': 1, 'Shear': 1}
 LIST_OF_ARG = {'Sequence': 1, 'Zip': 1, 'KeepIf': 1, 'Filter': 1}
 
 # 语义上要求「数值列表」的命令（签名只写 <List>）
@@ -95,7 +96,7 @@ HIER = {
     'Point': {'Object', 'Vector'}, 'Line': {'Object'}, 'Segment': {'Object', 'Line'},
     'Ray': {'Object', 'Line'}, 'Vector': {'Object', 'Line'},
     'Polygon': {'Object'}, 'Conic': {'Object'}, 'Circle': {'Object', 'Conic'},
-    'Number': {'Object'}, 'Boolean': {'Object', 'Number'}, 'Text': {'Object'},
+    'Number': {'Object', 'Angle'}, 'Boolean': {'Object', 'Number'}, 'Text': {'Object'},
     'Matrix': {'Object'}, 'List': {'Object'}, 'Polynomial': {'Object', 'Function'},
     'Function': {'Object', 'Expression'}, 'Expression': {'Object'},
     'Equation': {'Object'}, 'Angle': {'Object'}, 'Plane': {'Object'},
@@ -156,6 +157,22 @@ def split_args(call):
     return name, [a.strip() for a in args]
 
 
+def _looks_like_point(e):
+    """(x, y) / (x, y, z)：允许内部再嵌套一层括号（如 (r*cos(t), r*sin(t))）。"""
+    if not (e.startswith('(') and e.endswith(')')):
+        return False
+    depth = 0
+    commas = 0
+    for i, ch in enumerate(e):
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        elif ch == ',' and depth == 1:
+            commas += 1
+    return commas in (1, 2)
+
+
 def infer(expr, env):
     """返回 (类型, 元素类型)。"""
     e = expr.strip()
@@ -168,7 +185,7 @@ def infer(expr, env):
     if e.startswith('{'):
         inner = e[1:-1] if e.endswith('}') else e[1:]
         return 'List', (infer(inner.split(',')[0], env)[0] if inner.strip() else 'Unknown')
-    if re.fullmatch(r'\([^()]*,[^()]*\)', e) or re.fullmatch(r'\([^()]*,[^()]*,[^()]*\)', e):
+    if _looks_like_point(e):
         return 'Point', None
     if re.fullmatch(r'[-+]?\d*\.?\d+', e):
         return 'Number', None
@@ -251,7 +268,7 @@ def check(text):
         if name == 'Button':
             if len(args) >= 2:
                 errs.append({'line': i, 'rule': 'button-script',
-                             'message': 'Button 二参（带脚本）形式不受支持：本引擎经命令注入会静默失败（真机实测，按钮不会被创建）。请用 Button("标题") 创建，再用 tools/ggb-export/ggb_patch.py 注入脚本。',
+                             'message': 'Button 二参（带脚本）形式不受支持：本引擎经命令注入会静默失败（真机实测，按钮不会被创建）。请用 Button("标题") 创建，再用 tools/ggb_patch.py 注入脚本。',
                              'text': line})
             continue
 

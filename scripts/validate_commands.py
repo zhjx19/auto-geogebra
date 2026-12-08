@@ -307,9 +307,10 @@ def validate_commands(text):
 
     # 第二遍：逐行检查
     for i, line in enumerate(lines, 1):
-        # 1. 括号配对
+        # 1. 括号配对（跳过字符串字面量里的括号：Text("区间 [a,b)") 这类是正常写法）
+        scan = re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
         for ch_open, ch_close, name in (("(", ")", "()"), ("[", "]", "[]")):
-            bal = line.count(ch_open) - line.count(ch_close)
+            bal = scan.count(ch_open) - scan.count(ch_close)
             if bal != 0:
                 msg = f"括号 {name} 不配对"
                 if bal > 0:

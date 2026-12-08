@@ -1,0 +1,17 @@
+# 初中·频率估计概率：抛硬币次数增多，正面频率稳定在 0.5 附近
+n = Slider(10, 500, 10)
+SetValue(n, 50)
+coin = Sequence(RandomBetween(0, 1), k, 1, n)
+heads = Sum(coin)
+freq = heads / n
+txtF = Text("试验 " + n + " 次，正面 " + heads + " 次  \\  频率 = " + freq + "，理论概率 0.5  \\  拖动 n 可重新抽样", (-6.2, -5.4), true, true)
+barF = Segment((n, 0), (n, freq * 20))
+lineHalf = Line((0, 10), (500, 10))
+SetColor(barF, 0.2, 0.5, 0.9)
+SetColor(lineHalf, 0.9, 0.3, 0.2)
+SetLineStyle(lineHalf, 1)
+ShowLabel(barF, false)
+ShowLabel(lineHalf, false)
+ShowLabel(freq, false)
+ShowLabel(heads, false)
+ZoomIn(-10, -1, 520, 12)

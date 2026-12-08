@@ -1,0 +1,16 @@
+# 高中·正弦型函数 y = A sin(ωx + φ)：A 改振幅、ω 改周期、φ 改左右平移
+A = Slider(0.2, 3, 0.1)
+w = Slider(0.2, 3, 0.1)
+phi = Slider(-3.14, 3.14, 0.1)
+SetValue(A, 1)
+SetValue(w, 1)
+SetValue(phi, 0)
+f(x) = A sin(w x + phi)
+g(x) = sin(x)
+T = 2 pi / w
+txtS = Text("y = " + A + " sin(" + w + "x + " + phi + ")  \\  周期 T = 2*pi/w = " + T, (-6.2, -5.4), true, true)
+SetColor(f, 0, 0.4, 0.9)
+SetColor(g, 0.7, 0.7, 0.7)
+ShowLabel(f, false)
+ShowLabel(g, false)
+ShowLabel(T, false)

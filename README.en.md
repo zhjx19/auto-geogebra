@@ -1,4 +1,4 @@
-<sub>🌐 <a href="README.md">中文</a> · <b>English</b></sub>
+﻿<sub>🌐 <a href="README.md">中文</a> · <b>English</b></sub>
 
 <div align="center">
 
@@ -9,7 +9,7 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-auto--geogebra-blueviolet)](SKILL.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml/badge.svg)](https://github.com/zhjx19/auto-geogebra/actions/workflows/smoke.yml)
-[![smoke](https://img.shields.io/badge/smoke-22%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
+[![smoke](https://img.shields.io/badge/smoke-65%20checks%20%2F%200%20FAIL-brightgreen)](scripts/smoke_test.py)
 [![skills.sh](https://skills.sh/b/zhjx19/auto-geogebra)](https://skills.sh/zhjx19/auto-geogebra)
 
 **Turn a university-math teaching idea into a runnable, editable, verifiable GeoGebra demo: clarify → design variables → generate commands → dual validation → real-engine export to .ggb.**
@@ -22,7 +22,7 @@
 
 <img src="assets/demo.gif" alt="Seven real GeoGebra examples" width="100%">
 
-<sub>Seven real examples: derivative definition · linear transform · sphere cross-section · button secant · regular n-gon → circle · Taylor approximation · coin-toss frequency. All exported by the official engine via `tools/ggb-export`; .ggb files live in examples/.</sub>
+<sub>Seven real examples: derivative definition · linear transform · sphere cross-section · button secant · regular n-gon → circle · Taylor approximation · coin-toss frequency. All exported by the official engine via `tools/export_ggb.mjs`; .ggb files live in examples/.</sub>
 
 ---
 
@@ -113,30 +113,41 @@ This repo ships `.claude-plugin/marketplace.json`: add it in Claude Code via `/p
 ```text
 auto-geogebra/
 ├── SKILL.md                      # Main workflow: clarify → design → implement → dual validation → export
-├── test-prompts.json             # 5 real test scenarios
+├── test-prompts.json             # 75 real test scenarios (incl. 6 troubleshooting + 6 K12)
 ├── references/
 │   ├── course-routing.md         # 28 university-math topic routes
+│   ├── k12-routing.md            # K12 routes: 12 middle-school + 12 high-school topics
+│   ├── qa-diagnosis.md           # Troubleshooting protocol: 7-bucket triage + 6-step answering + 5 hard rules
 │   ├── command-validation.md     # Static validation checklist
 │   ├── anti-patterns.md          # Common failures & anti-patterns (engine traps / validation traps / teaching anti-patterns)
 │   ├── patterns.md               # Teaching design patterns (v1.6: 13 families + generic techniques)
 │   ├── interaction-patterns.md   # Buttons / animation / reset patterns
 │   └── workflow.md               # Teacher workflow quick reference
-├── scripts/                      # L1/L2 validators, smoke test, index builder
-├── data/                         # 500+ command index; zh→en command aliases
-├── tools/ggb-export/             # Real-engine exporter (zero npm deps) + button script injector
-├── examples/                     # 7 real examples (sources + .ggb + reproduction notes)
+├── scripts/                      # L1/L2 validators, smoke test, diagnose, index builder
+├── data/                         # 500+ command index; 38-entry symptom→cause index; zh→en aliases
+├── tools/                       # Real-engine exporter (zero npm deps) + button script injector
+│   ├── export_ggb.mjs           # Main exporter (Node 18+, drives the official engine)
+│   ├── page.html                # Engine host page
+│   ├── ggb_patch.py             # Button / update-script injector
+│   ├── verify_ggb.py            # .ggb read-back verifier
+│   ├── ggb-export-readme.md     # Full real-engine rule set
+│   └── example-*.txt / .json    # Export & injection samples
+├── examples/                     # 31 real examples (7 university + 24 K12)
 ├── assets/                       # Demo GIF / screenshots + reproducible compose script
 ├── .claude-plugin/               # Claude Code plugin marketplace
 └── .github/workflows/            # CI: smoke + validators (Windows / Ubuntu matrix)
 ```
 
+> **Packaging note (2-level limit):** skill platforms such as WorkBuddy accept only `skill-dir/subdir/file`. When zipping, **exclude `.git/` and `.github/`** (`.github/workflows/` is a third level and triggers a "directory nesting too deep" error); `.claude-plugin/` is two levels and may stay.
+
 ## Verify & test
 
 ```bash
-python scripts/smoke_test.py     # expect: 22 checks, 0 failures
+python scripts/smoke_test.py     # expect: 65 checks, 0 failures
+python scripts/diagnose.py "slider won't drag"   # troubleshooting mode: symptom → likely cause → which line to change
 ```
 
-CI runs the smoke test and both validators on **Windows and Ubuntu** for every push (see the Actions tab). When something errors or fails silently, check [references/anti-patterns.md](references/anti-patterns.md) first.
+CI runs the smoke test and both validators on **Windows and Ubuntu** for every push (see the Actions tab). When something errors or fails silently, check [references/anti-patterns.md](references/anti-patterns.md) first; for "my figure doesn't work" questions, start from [references/qa-diagnosis.md](references/qa-diagnosis.md).
 
 ## Acknowledgements
 

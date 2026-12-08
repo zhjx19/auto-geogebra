@@ -1,9 +1,15 @@
----
+﻿---
 name: auto-geogebra
-description: Use when 需要把高校数学教学创意转化为可运行的 GeoGebra 动态演示/课件/动画：设计交互变量与滑块、生成并验证 GeoGebra 指令、导出 .ggb 文件（覆盖《高等数学》《线性代数》《概率论与数理统计》与数学专业课程）。触发词：GeoGebra 演示、ggb 课件、动态演示制作、滑块与参数设计、指令校验、导数/积分/线性变换/概率模拟类演示等。不要用于非数学教学用途，也不替代教师自己的教学设计。
+version: "1.9.0"
+display_name: GeoGebra 动态演示创作助手
+display_name_en: GeoGebra Dynamic Demo Creator
+author: 张敬信 (zhjx19)
+description: Use when 需要把数学教学创意转化为可运行的 GeoGebra 动态演示/课件/动画（**初中、高中、高校数学均可**）：设计交互变量与滑块、生成并验证 GeoGebra 指令、导出 .ggb 文件；也用于诊断已有 .ggb / 指令为什么不工作（点拖不动、图没出来、命令报错、按钮没反应、PPT 里拖不动、文件名乱码打不开）。触发词：GeoGebra 演示、ggb 课件、动态演示制作、滑块与参数设计、指令校验、二次函数/反比例/勾股/切线/相似/动点最值、导数/积分/线性变换/概率模拟类演示、ggb 报错排查、图不动了怎么改等。不要用于非数学教学用途，也不替代教师自己的教学设计。
+description_zh: 面向中学与高校数学教师，把教学创意转化为可运行、可编辑、可验证的 GeoGebra 动态演示、课件与动画：需求澄清 → 交互变量与滑块设计 → 指令生成 → L1 语法 + L2 语义双验证 → 真机导出 .ggb。覆盖初中（二次函数、反比例、勾股、切线、相似位似、动点最值）、高中（三角函数、圆锥曲线、导数、定积分）与高校（高数/线代/概率/专业课程）；自带 500+ 条指令索引、166 条创作模式、5 个中学真机样板、零依赖真机导出工具与按钮脚本注入器。另含**答疑/排障模式**：7 桶分流 + 六步答法 + 38 条「现象→根因→修法」倒排索引（`scripts/diagnose.py`），用于回答"我的图为什么不动/为什么打不开"。不用于非数学教学用途，也不替代教师自己的教学设计。
+description_en: For middle-school, high-school and university math teachers, turn a teaching idea into a runnable, editable and verifiable GeoGebra demo, courseware or animation — clarify requirements, design sliders and variables, generate commands, run dual validation (L1 syntax plus L2 semantics), then export .ggb on the real engine. Covers K12 topics (quadratic functions, inverse proportion, Pythagoras, circle tangents, similarity, shortest-path loci) as well as Calculus, Linear Algebra, Probability and Statistics and math-major courses. Ships a 500+ command index, 166 authoring patterns, five real-engine K12 samples, a zero-dependency real-engine exporter and a button-script injector. Also ships a troubleshooting mode: seven-bucket triage, a six-step answering protocol and a 38-entry symptom-to-cause index (`scripts/diagnose.py`) for "why does my figure not move / not open" questions. Not for non-math use and never a substitute for the teacher's own instructional design.
 metadata:
   author: 张敬信 (zhjx19)
-  version: "1.6.1"
+  version: "1.9.0"
   source: autos.skills.geogebra v0.3.1 (aardio Autos skill)
 license: Apache-2.0
 ---
@@ -11,6 +17,24 @@ license: Apache-2.0
 # GeoGebra 动态演示创作助手
 
 面向普通高校数学教师，把教学创意转化为 GeoGebra 动态演示作品。**本技能不替代教师创造性设计**，它的任务是把教师自己的课堂想法转化为可编辑、可运行、可继续改造的 GeoGebra 创作方案。
+
+> **学段**：中学（初中/高中）与高校都支持。中学主题先看 [references/k12-routing.md](references/k12-routing.md)（含 5 个真机验证过的样板与中学专属坑）；高校主题看 [references/course-routing.md](references/course-routing.md)。
+
+## 任务分流（先判断走哪条路，再往下读）
+
+用户开口后，先分三路，**不要一律走造图流程**：
+
+| 路 | 用户的话长什么样 | 走哪里 |
+|---|---|---|
+| **A 造图** | "我想做一个……演示""帮我设计一个课件""这个怎么让它动起来" | 本文下面的「最高优先级工作流」（第零层 → 三层 → 双验证 → 导出） |
+| **B 答疑** | "这条命令为什么报错""能不能用命令加脚本""二次函数和抛物线一样吗" | [references/qa-diagnosis.md](references/qa-diagnosis.md)：7 桶分流 + 六步答法 + `scripts/diagnose.py` 倒排检索 |
+| **C 救火**（图已经做坏了） | "我的点拖不动""按钮点了没反应""图没出来""换电脑控件不见了""PPT 里拖不动" | [references/qa-diagnosis.md](references/qa-diagnosis.md)：先定位（≥3 问），再给**可替换片段**；只在"构造方式根本不对"时才回到 A 重做 |
+
+三条路共用的底线：
+
+- **没定位清楚之前不生成新指令、不重做整图。**
+- 给任何"能不能用 / 会不会生效"的结论前，先跑 L1+L2；涉及引擎行为的再真机跑一次；跑不了就标 `未验证`。
+- 一次只改一处，让用户跑一次再进下一步。
 
 ## 最高优先级工作流
 
@@ -20,7 +44,7 @@ license: Apache-2.0
 
 **核心原则：**
 
-- 基于大学数学知识直接分析，**不需要预设路由表或关键词匹配算法**。
+- 基于数学知识直接分析，**不需要预设路由表或关键词匹配算法**（中学主题可先查 `references/k12-routing.md`）。
 - **务必提问**：课程不明确、主题含糊、缺少关键变化描述、变量范围不确定、存在多个合理方向时，列出选项让教师确认，不要臆断。
 - **宁多问一轮，不瞎猜**：教学演示的准确性比速度更重要。
 - **需求确认单是必须交付物**：教师确认前不生成具体 GeoGebra 指令。
@@ -84,7 +108,7 @@ license: Apache-2.0
    - **备选（人工规则）**：按 [references/command-validation.md](references/command-validation.md) 的检查清单逐项自查。
    - **⚠️ 必须如实告知教师的边界**：L1+L2 都是**静态**验证，只能保证「不会因低级错误卡住」，**不能保证「画出来的一定是你要的」**。下列内容静态手段覆盖不到，**必须实际执行确认**：
      - GeoGebra 脚本（`SetValue`、`StartAnimation`、`OnClick` 等，属 GGBScript 语法）与按钮：**基础支持已开通**（`Button` 创建 + `ggb_patch.py` 脚本注入 + 回读核验，见 `references/interaction-patterns.md`）；复杂脚本、`onUpdate` 动画驱动、自定义工具、`Locus` 轨迹、3D 曲面与交线、`Zip` 嵌套仍建议导入 GeoGebra 实跑确认。
-     - 执行途径（任选其一）：本技能自带真机导出工具 `tools/ggb-export`（推荐，含逐条核验与回读校验）／GeoGebra MCP（`eval_command` 执行 + `get_xml` 回读，需先启动服务）／[ggbgen.pages.dev](https://ggbgen.pages.dev/) 在线批量执行／导入本地 GeoGebra 人工确认。
+     - 执行途径（任选其一）：本技能自带真机导出工具 `tools/export_ggb.mjs`（推荐，含逐条核验与回读校验）／GeoGebra MCP（`eval_command` 执行 + `get_xml` 回读，需先启动服务）／[ggbgen.pages.dev](https://ggbgen.pages.dev/) 在线批量执行／导入本地 GeoGebra 人工确认。
    - 如发现错误，**修正后再重新验证**，直到两道全过。将验证通过的指令和**双验证摘要**（L1 语法 0 错 N 警 + L2 语义 0 错）一并输出。
 
 ## 需求澄清指导原则
@@ -238,12 +262,12 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 - 环境：Node 18+、本机 Chrome 或 Edge（引擎首次需联网加载；无需任何 npm 包）。
 - 命令：
   ```
-  node "<SKILL_DIR>\tools\ggb-export\export_ggb.mjs" --page "<SKILL_DIR>\tools\ggb-export\page.html" --cmds "<指令文件>" --out "<输出.ggb>" [--png "<预览.png>"]
+  node "<SKILL_DIR>\tools\export_ggb.mjs" --page "<SKILL_DIR>\tools\page.html" --cmds "<指令文件>" --out "<输出.ggb>" [--png "<预览.png>"]
   ```
 - 工具会做三项核验：对象创建、数值正确、样式生效，并对导出文件回读校验；退出码 0 才视为成功。
 - `--png` 预览图**按需才加**（用户明确要预览图、或制作发布示例时）；默认不生成，导出成功即交付，不做截图巡检与版面微调重导（见「版面预算」）。
 - 带脚本的按钮（重置/重抽/开关）：先用 `Button("标题")` 创建，导出后用 `ggb_patch.py` 注入脚本（真机实测二参形式不受支持）——见 `references/interaction-patterns.md`。
-- 真机执行是静态验证之外的**第三层保险**：引擎会暴露静态验证看不见的问题（小写名坐标=向量、`sec`/`tan` 等保留名被改名、退化初值静默不创建等）。详见 `tools/ggb-export/README.md`。
+- 真机执行是静态验证之外的**第三层保险**：引擎会暴露静态验证看不见的问题（小写名坐标=向量、`sec`/`tan` 等保留名被改名、退化初值静默不创建等）。详见 `tools/ggb-export-readme.md`。
 
 **方式 B：在线批量执行**（无本机环境时）—— 将指令复制到 [https://ggbgen.pages.dev/](https://ggbgen.pages.dev/) 的 **GGB 脚本** 文本区 → 点击 **批量执行** → 点击页面右上角工具栏中倒数第二个图标（下载按钮），即可保存 .ggb 文件到本地。
 
@@ -257,24 +281,28 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 
 以下为本机信息，仅用于本技能开发时的辅助工作（如更新指令索引）。**随技能分发给其他机器时不适用**，使用前需按实际环境修改。
 
-- 真机导出（`tools/ggb-export`）：本机 Chrome/Edge + Node 18+ 即可（首次联网加载官方引擎）；
+- 真机导出（`tools/export_ggb.mjs`）：本机 Chrome/Edge + Node 18+ 即可（首次联网加载官方引擎）；
 - 重建 `data/commands-index.json`：需要 GeoGebra manual 的 asciidoc 源码（[GeoGebra/manual](https://github.com/GeoGebra/manual)），把路径传给 `scripts/build_index.py`。
 
 ## 辅助数据文件
 
 - `scripts/validate_commands.py` — **L1 语法验证器**：括号配对、SetColor 0-1 范围、Text 的 `\n`、Slider 参数、命令拼写、未定义变量，输出 JSON 报告。
 - `scripts/validate_types.py` — **L2 语义（类型）验证器**：用 `data/commands-index.json` 的类型签名检查参数类型、矩阵维度、数值列表；与 L1 组成「双验证」。
-- `scripts/smoke_test.py` — **回归冒烟测试**：好样例 ×3、埋错样例（9 类）、stdin/BOM/GBK 编码边界、命名规则、使用顺序、Zip 循环变量、反三角别名、引擎不支持命令、大写用户函数、点内积、样式命令、函数形参、Surface 参数共 **31 项**检查一键复跑；改动验证器后必须全绿（维护者用）。
+- `scripts/diagnose.py` — **答疑倒排检索器**：把用户的一句话现象（"滑块拖不动"）映射到 `data/diagnosis-index.json` 的候选根因、该问的三句话、该查的地方与可替换片段；`--md` 出人读版，`--list` 看全部条目（答疑/救火模式用）。
+- `scripts/smoke_test.py` — **回归冒烟测试**：好样例 ×3、埋错样例（9 类）、stdin/BOM/GBK 编码边界、命名规则、使用顺序、Zip 循环变量、反三角别名、引擎不支持命令、大写用户函数、点内积、样式命令、函数形参、Surface 参数、答疑索引 schema 与 diagnose 命中、24 个中学样例的双验证与路由引用完整性、变换类返回值/嵌套括号坐标/字符串内括号三处推断缺口，共 **65 项**检查一键复跑；改动验证器后必须全绿（维护者用）。
 - `scripts/quickstart.py` — **一键自检 / 导出 demo**：`python scripts/quickstart.py`（对自带示例跑 L1+L2，离线）、`--list` 列示例、加 `--export [--png]` 再真机导出 .ggb（可选，需 Node+Chrome+联网）。仅标准库、跨平台、无破坏性操作（新手用）。
 - `scripts/build_index.py` — **指令索引重建工具**：从本机 GeoGebra manual（asciidoc）重建 `data/commands-index.json`，支持 `--compare` 与现有索引做字段级对照（维护者用）。
-- `tools/ggb-export/` — **真机导出工具**：零依赖 Node 脚本，调用官方引擎把指令导出为 .ggb 并逐条核验（用法见其 README）。
-- `tools/ggb-export/ggb_patch.py` — **按钮/脚本注入器**：把 GGBScript 注入导出的 .ggb（按钮脚本无法经命令注入，真机实测）。
+- `tools/` — **真机导出工具**：零依赖 Node 脚本，调用官方引擎把指令导出为 .ggb 并逐条核验（用法见其 README）。
+- `tools/ggb_patch.py` — **按钮/脚本注入器**：把 GGBScript 注入导出的 .ggb（按钮脚本无法经命令注入，真机实测）。
 - `references/interaction-patterns.md` — **交互增强模式库**：重置按钮、重抽、开始/停止对（动画 + speed 变量 + onUpdate）、累积按钮、输入框参数。
 - `data/commands-index.json` — 约 500 条 GeoGebra 指令索引（名称、语法、说明、示例），供验证脚本与查询命令使用。
 - `data/zh-command-aliases.json` — 中文教学意图 → 英文 GeoGebra 命令的启发式映射，例如"切线/割线/斜率" → `Tangent, Line, Slope, Derivative, Segment`。
 - `references/course-routing.md` — 29 个高校数学主题路由表（典型变化 + 核心变量 + 常用指令）。
 - `references/command-validation.md` — 指令静态验证检查清单（括号配对、SetColor 颜色、Slider 参数、Text 换行、未知命令、未定义变量等）。
 - `references/anti-patterns.md` — **常见失败与反例清单**：引擎语法坑（真机实测）、验证行为坑、教学设计反例、速查表。
+- `references/qa-diagnosis.md` — **答疑/排障协议**：7 桶分流 + 六步答法 + 五条铁律 + 验证状态制度 + 高频现象速查 + 三种回答模板（答疑与救火模式的主入口）。
+- `references/k12-routing.md` — **中学（K12）创作路由**：初中 12 + 高中 12 条必做动态（变化 / 变量 / 指令 / 状态），其中 5 条为真机验证样板（二次函数三参数、圆与切线、位似相似、勾股拼图、将军饮马）+ 中学专属四条分水岭 + 中学坑（`Polygon` 自动边标签、`Angle` 有向角 270°、`Text` 位置、退化兜底）。
+- `data/diagnosis-index.json` — **38 条「现象 → 根因 → 修法」倒排索引**（供 `scripts/diagnose.py` 读取；`status` 区分真机实测与群聊经验）。
 - `references/patterns.md` — **教学创作模式库（v1.6 整合版）**：166 条实跑模式按 **13 个主题族 + 1 张通用绘图技法表**组织（每族：共用套路 + 成员表）。
 - `CHANGELOG.md` — **完整版本沿革**（v1.0 → 至今）；SKILL.md 的「更新记录」只留近期要点。
 - `references/workflow.md` — 教师创作工作流速查。
@@ -295,6 +323,42 @@ Text("\begin{aligned} 行列式 > 0 &： 定向保持 \\ 行列式 < 0 &： 定�
 ## 更新记录
 
 > 完整版本历史（v1.0 → 至今）见 [CHANGELOG.md](CHANGELOG.md)。以下仅列**近期要点**。
+
+### v1.9.0（2026-12-09 · 中学 24 条全部真机验证 + 三处验证器推断缺口修复）
+- **动机**：v1.8.0 只验了 5 条中学样板，其余 19 条标着 `待真机`——而"未验证的样板"等于隐患。本轮把 24 条全部真机跑通（`export_ggb.mjs` 逐条导出、回读、逐张核对预览）。
+- **新增 19 个真机样板**：一次函数与不等式、反比例与 k 的几何意义、垂径定理、圆周角与圆心角、全等变换（平移/旋转/轴对称）、频率估计概率、频数分布直方图、正弦型、单位圆定义、指数对数反函数、抛物线定义、圆锥曲线离心率、向量加法、线性规划、导数几何意义、定积分、数列极限、圆锥截面（3D）、二项分布与正态。
+- **修 3 处验证器推断缺口**（都是这 19 条实跑撞出来的误报/漏报）：
+  1. `validate_types.py` 的 `SAME_AS_ARG` 把 `Translate/Rotate/Reflect/Dilate/Stretch/Shear` 的"同类型参数"错标成第 2 位 → `Rotate(点,…)` 被当成 Number、`Reflect(点,线)` 被当成 Line，导致 `Segment(...)` 连环误报（10 条假阳性）。改为第 1 位（`ApplyMatrix` 仍为第 2 位）。
+  2. `Circle(...)` 的返回类型写成 `Conic` → `Arc(圆, 点, 点)` 误报类型不匹配；改为 `Circle`，并让 `Number` 可作为 `Angle` 传入（弧度），坐标对识别支持嵌套括号 `(r*cos(t), r*sin(t))`。
+  3. `validate_commands.py` 的括号配对把**字符串字面量内**的 `[` `)` 也算进去 → `Text("区间 [a,b)")` 误报"括号不配对"。改为先剥掉字符串再计数。
+- **沉淀 8 条中学真机坑**（写进 `k12-routing.md` §5.5）：`Point(圆弧)` 返回未定义、`Inequality` 不可用、`Polygon` 自动边标签、`Angle` 有向角 270°、`Text` 位置出界、量级差异必须 `ZoomIn`、希腊字母预览缺字形、3D 圆锥截面可用。
+- **回归**：`smoke_test.py` **43 → 65 项**（+19 个中学样例逐个双验证，+3 条验证器推断缺口回归）；24 个 K12 样例全部 L1 ok + L2 0 语义错 + 真机导出 `ok=true`。
+
+### v1.8.0（2026-12-09 · 新增中学（K12）创作路由 + 5 个真机样板）
+- **动机**：群聊语料与 ggb123.cn 的实际用户都是中小学教师（"初中"出现 10 次、"几何"34 次、"圆"15 次），而技能此前 29 个路由主题**全是高校课程**、全库对「初中/高中/二次函数/勾股/相似」零命中——中学能力是 0，不是弱。
+- **新增 `references/k12-routing.md`**：初中 12 + 高中 12 条必做动态（变化 / 核心变量 / 常用指令 / 状态标记），加中学专属四条分水岭（构造依赖、可拖性验收、显隐挂步数、口径优先）与「交付前自检 5 条」。
+- **新增 5 个真机样板**（`examples/k12-*.txt` + `.ggb` + `assets/k12-*.png`，全部 `export_ggb.mjs` 导出成功、回读通过）：二次函数三参数、圆的切线（⊥ 半径）、位似与相似、勾股定理拼图、将军饮马（最短路径）。
+- **沉淀 4 条中学真机坑**（都是本次实跑撞出来的，不是抄来的）：
+  1. `Polygon` 会自动生成 4 条**带标签**的边（画面出现 a2/b3/c1…，且无法按名隐藏，A17）→ 中学场景改用 `Segment` 显式命名 + `ShowLabel(…, false)`；
+  2. `rad` 与内置弧度函数同名 → 引擎改名，`SetColor(rad, …)` 真机报失败（L1 已警告，真机确认）→ 改 `radLine`；
+  3. `Angle(O, A, B)` 是**有向角**，切线上取错一侧会显示 **270°** 而非 90° → 取 `(y(A-O), -x(A-O))` 这一侧；
+  4. `Text` 的 (x, y) 是左上角且在可视区外/贴边会看不见或被截断（两次实跑才发现）→ 留够行高并放在可视区内。
+- **定位改口**：description / README 首屏从「高校数学教师」→「中学与高校数学教师」；触发词补二次函数/反比例/勾股/切线/相似/动点最值。
+- **回归**：`smoke_test.py` **36 → 43 项**（新增：K12 样例 ≥5 个、5 个样例逐个 L1 ok + L2 0 语义错、`k12-routing.md` 点名的样例文件全部存在）；`test-prompts.json` **69 → 75 例**（+6 条中学：二次函数、圆切线、勾股拼图、将军饮马、位似、圆锥曲线待真机）。
+
+### v1.7.0（2026-12-09 · 新增答疑/排障模式）
+- **动机**：GeoGebra 学习一群 1535 条真实语料（机器人 420 条）显示，群里 40% 的问题在"命令语法/报错"、26% 在"属性/界面/显示"、23% 在"导出/分享/PPT"——**用户大多不是要造新图，而是要救一张已有的图**。原技能只有"从零创作"一条路。
+- **新增任务分流**：A 造图 / B 答疑 / C 救火 三路，写在「任务分流」一节；B、C 两路走 `references/qa-diagnosis.md`。
+- **新增 `references/qa-diagnosis.md`**：7 桶分流（图不对/命令报错/界面属性/脚本交互/环境版本/导出分享/概念口径）+ 六步答法（复述现象→给判断与依据→先给结论→分编号给路径→给可替换片段→标验证状态）+ 五条铁律 + 验证状态制度（已验证/经验/未验证）+ 三种回答模板 + 中学场景四条硬规矩。
+- **新增 `data/diagnosis-index.json` + `scripts/diagnose.py`**：38 条「现象 → 根因 → 修法」倒排索引，支持整串包含 / 中文二元组覆盖率 / 最长公共子串三层匹配，口语填充（"按钮**点了**没反应"）也能命中。
+- **修**：`scripts/quickstart.py` 在 Windows cp936 控制台因 `✓` 崩溃（`UnicodeEncodeError`，exit=1）——补上与 `validate_*.py` / `smoke_test.py` 一致的 `stdout.reconfigure(encoding="utf-8")` 护栏，exit 0。
+- **回归**：`smoke_test.py` 增至 **36 项**（新增诊断索引 schema / 去重 / 三条现象命中 / 无命中兜底 / CLI 退出码）。
+
+### v1.6.2（2026-10-26 · 目录拍平，满足技能平台两级限制）
+- **动机**：WorkBuddy 发布技能包要求 `根目录/二级目录/文件` 两级结构，原 `tools/ggb-export/` 属第三层，上传报「目录层级超限」。
+- **结构拍平**：`tools/ggb-export/` 下 8 个文件上移到 `tools/`（`readme.md` 改名 `ggb-export-readme.md`），脚本用法不变，仅路径少一层。
+- **引用同步**：SKILL.md / README(.en) / examples·assets·references 各文档 / `scripts/quickstart.py` 的 `EXPORT_DIR` 全部改到新路径；README 补「打包发布：两级目录限制」提示（打 zip 需排除 `.git/`、`.github/`）。
+- 冒烟仍 **31 项全绿**。
 
 ### v1.6.1（2026-10-10 · 新增一键 demo 脚本）
 - **新增 `scripts/quickstart.py`**（仅 Python 标准库、跨平台）：`python scripts/quickstart.py` 对自带示例跑 L1+L2 双验证（离线）；`--list` 列示例；加 `--export [--png]` 再真机导出 .ggb（可选，需 Node+Chrome+联网）。只读指令、只写 .ggb/.png，无破坏性操作。
