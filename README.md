@@ -4,6 +4,8 @@
 
 # auto-geogebra
 
+将 ggb 课件嵌入 PPT，放映时直接动态交互，请使用 [ggb2ppt](https://github.com/zhjx19/ggb2ppt)。
+
 > *「教学创意是一个念头，课堂上能用的是一个 .ggb——中间的每一步，这份技能都替你真机跑过了。」*
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-auto--geogebra-blueviolet)](SKILL.md)
