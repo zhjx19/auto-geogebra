@@ -227,7 +227,7 @@ async function main() {
         return null;
       }
       function isScriptish(cmd){
-        var names = ["SetValue", "SetColor", "ShowLabel", "SetVisible", "SetVisibleInView", "SetLineStyle", "SetLineThickness", "SetFilling", "SetCaption", "SetCoords", "StartAnimation", "SetDynamicColor", "SetPointStyle", "SetPointSize", "SetTextValue", "SetAxesVisible", "ZoomIn", "ZoomOut", "CenterView"];
+        var names = ["SetValue", "SetColor", "ShowLabel", "SetVisible", "SetVisibleInView", "SetLineStyle", "SetLineThickness", "SetFilling", "SetCaption", "SetCoords", "StartAnimation", "SetDynamicColor", "SetPointStyle", "SetPointSize", "SetTextValue", "SetAxesVisible", "ShowGrid", "ZoomIn", "ZoomOut", "CenterView"];
         for (var k = 0; k < names.length; k++) {
           if (cmd.indexOf(names[k]) === 0 && (cmd.indexOf("(", names[k].length) >= 0 || cmd.indexOf("[", names[k].length) >= 0)) return true;
         }
