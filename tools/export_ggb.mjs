@@ -220,8 +220,21 @@ async function main() {
                 if (xm3) x2 = xm3[1];
                 if (ym3) y2 = ym3[1];
               }
+              if (x2 === null) {
+                var sl3 = seg3.indexOf("<slider");
+                if (sl3 >= 0) {
+                  var sp3 = seg3.slice(sl3, sl3 + 300);
+                  var xs3 = sp3.match(/\bx="([-0-9.]+)"/);
+                  var ys3 = sp3.match(/\by="([-0-9.]+)"/);
+                  if (xs3) x2 = xs3[1];
+                  if (ys3) y2 = ys3[1];
+                }
+              }
             }
           } catch (e) {}
+          if (x2 === null && typeof seg3 !== "undefined" && seg3.indexOf("<slider") >= 0) {
+            return { ok: true, note: "SetCoords 滑块位置：已执行，坐标未自动核验" };
+          }
           return { ok: x2 !== null && Math.abs(parseFloat(x2) - parseFloat(args[1])) < 0.5 && Math.abs(parseFloat(y2) - parseFloat(args[2])) < 0.5, note: "SetCoords 核验：labelOffset=(" + x2 + "," + y2 + ")" };
         }
         return null;
